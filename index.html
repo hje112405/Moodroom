@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Moodroom | 감정 시각화 일기</title>
+  <!--
+  ══════════════════════════════
+  [AI 사용 내역 — index.html]
+  AI 사용 비율: 약 40%
+
+  구현 도움 (AI):
+    - 랜딩·방·사이드바 3개 레이어의 z-index 구조 설계
+    - 친구 공명 UI 요소 배치
+      (friendStatus, friendActionRow, empathyToast)
+    - 스크립트 로드 순서 의존성 정리
+      (data → app → room-sketch → friend-sketch → landing)
+
+  직접 작업:
+    - 전체 서비스 기획 및 화면 구성 결정
+    - 각 패널 문구·레이블·힌트 텍스트 작성
+    - 감정·날씨 버튼 그리드 구조 결정
+    - 제작자 크레딧 문구
+  ══════════════════════════════
+  -->
+
+  <!-- 외부 라이브러리 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- 스타일 -->
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── LANDING SCREEN ── -->
+  <div id="landing">
+    <div class="landing-inner">
+      <div class="mood-text" id="moodTxt">Mood</div>
+      <div class="house-col" id="houseCol" title="클릭하면 내 방으로 들어가요">
+        <canvas id="houseCanvas" width="220" height="200"></canvas>
+        <div class="room-text" id="roomTxt">room</div>
+        <div class="click-hint" id="clickHint">✦ 집을 클릭해서 들어가기</div>
+        <!-- [직접 작업] 제작자 크레딧 표시 -->
+        <div class="credit-txt" id="creditTxt">made by 이가현, 허정은 (with. Claude)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ROOM APP (p5 캔버스 마운트 지점) ── -->
+  <div id="roomApp"></div>
+
+  <!-- ── SIDEBAR UI ── -->
+  <div id="ui">
+    <div class="brand">
+      <div class="brand-row">
+        <h1>Moodroom 🏠</h1>
+        <button class="back-btn" id="backBtn">← 나가기</button>
+      </div>
+      <p>오늘의 감정이 캐릭터와 방의 분위기로 바뀌는 감정 시각화 일기.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">오늘의 감정 <span class="hint">캐릭터/말풍선 연동</span></div>
+      <div id="emotionButtons" class="grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">창밖 날씨 <span class="hint">파티클 이펙트</span></div>
+      <div id="weatherButtons" class="grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">짧은 코멘트 <span class="hint">공유용 한 줄</span></div>
+      <textarea id="comment" maxlength="42" placeholder="오늘 내 방은 어떤 분위기야?"></textarea>
+
+      <!-- 기본 액션 -->
+      <div class="action-row">
+        <button class="primary"   id="saveBtn">기록하기</button>
+        <button class="secondary" id="resonanceBtn">친구 공명</button>
+      </div>
+
+      <!-- 친구 방 상태 표시 -->
+      <div id="friendStatus"></div>
+
+      <!-- 친구 방 전용 버튼 (공감 보내기 / 내 방으로) -->
+      <div id="friendActionRow">
+        <button class="empathy-btn" id="empathyBtn">💛 공감 보내기</button>
+        <button class="leave-friend-btn" id="leaveFriendBtn">← 내 방으로</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">BGM Mood <span class="hint">MVP 링크형</span></div>
+      <div class="bgm-box">
+        <span id="bgmText">cozy calm playlist</span>
+        <a id="spotifyLink" class="link-btn"
+           href="https://open.spotify.com/search/cozy%20calm%20playlist"
+           target="_blank">Spotify</a>
+      </div>
+      <div class="small-note">감정별 검색 키워드를 연결했어. 실제 음원 재생은 p5.sound 확장 단계에서 붙이면 돼.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 공감 완료 토스트 -->
+<div id="empathyToast"></div>
+
+<!--
+  스크립트 로드 순서:
+    1. data.js          — emotions / weathers / friends 배열
+    2. app.js           — 전역 상태, 화면 전환, DOM 이벤트
+    3. room-sketch.js   — startRoomSketch() 정의
+    4. friend-sketch.js — 친구 캐릭터 오버레이 렌더링
+    5. landing.js       — 집 스케치 실행 & 입장 이벤트 바인딩
+-->
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="room-sketch.js"></script>
+<script src="friend-sketch.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>
